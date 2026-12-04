@@ -2,4 +2,5 @@
 //! - Modules can be used as an api.
 //! - Will perform doc-test, which I find is a nice way to do tests.
 
-pub mod hello;
+pub mod parser;
+pub mod tokenizer;
