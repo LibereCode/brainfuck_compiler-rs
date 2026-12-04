@@ -1,8 +1,6 @@
 //! Turn raw source (String) into _tokens_.
 //! _Tokens_ are then passed to <./parser.rs>
 
-use std::{fs::read, io};
-
 #[derive(Debug, Clone)]
 pub enum BrainfuckToken {
     GreaterThan,
@@ -15,7 +13,10 @@ pub enum BrainfuckToken {
     RightBracket,
 }
 
-fn get_tokens(bytes: &[u8]) -> Vec<BrainfuckToken> {
+#[must_use]
+/// Will turn an array of bytes (`b"b for bytes"`; | `String::from("foobar").as_bytes()`); )
+/// into `tokens: Vec<BrainfuckToken>`
+pub fn get_tokens(bytes: &[u8]) -> Vec<BrainfuckToken> {
     let mut tokens: Vec<BrainfuckToken> = Vec::new();
 
     for byte in bytes {
@@ -33,15 +34,4 @@ fn get_tokens(bytes: &[u8]) -> Vec<BrainfuckToken> {
     }
 
     tokens
-}
-
-/// # Errors
-/// Will error if it fails to open the file.
-pub fn run(path: &str) -> io::Result<Vec<BrainfuckToken>> {
-    let bytes = read(path)?;
-
-    let tokens = get_tokens(&bytes);
-    // println!("{tokens:?}");
-
-    Ok(tokens)
 }

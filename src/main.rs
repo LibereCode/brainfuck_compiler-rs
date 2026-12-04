@@ -7,13 +7,12 @@
 
 use std::io;
 
-use brainfuck_compiler::parser::parse_run;
+use brainfuck_compiler::cli::run_cli;
 
-const FILENAME: &str = "hello.bf"; // "simple.bf";
+const DEFAULT_PATH: &str = "hello.bf"; // "simple.bf";
 
 fn main() -> io::Result<()> {
-    // tokenizer::run(FILENAME)?;
-    parse_run(FILENAME)?;
+    run_cli(DEFAULT_PATH)?;
 
     Ok(())
 }

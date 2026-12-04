@@ -2,9 +2,7 @@
 //! This module finishes the compiling.
 //! That includes handling the logic and the order stuff should be done.
 
-use std::io;
-
-use crate::tokenizer::{self, BrainfuckToken};
+use crate::tokenizer::BrainfuckToken;
 
 #[derive(Debug)]
 pub struct BrainfuckParse {
@@ -12,24 +10,11 @@ pub struct BrainfuckParse {
     position: usize,
     cells: [u8; u8::MAX as usize],
     ptr: u8,
-}
-
-/// # Errors
-/// `io::Error` if `brainfuck_compiler::tokenizer::run(path)` fails to open `path`.
-/// See the function at <./tokenizer.rs> for more info.
-///
-/// # Panics
-/// Don't
-pub fn parse_run(path: &str) -> io::Result<()> {
-    let tokens = tokenizer::run(path)?;
-    let mut parse = BrainfuckParse::new(tokens);
-    parse.walk_da_bytes();
-    println!();
-    Ok(())
+    input: Vec<u8>,
 }
 
 pub trait ParseBrainfuckTokens {
-    fn new(tokens: Vec<BrainfuckToken>) -> Self;
+    fn new(tokens: Vec<BrainfuckToken>, input: Vec<u8>) -> Self;
     fn get_current(&self) -> Option<&BrainfuckToken>;
     fn advance(&mut self) -> Option<BrainfuckToken>;
 
@@ -41,12 +26,13 @@ pub trait ParseBrainfuckTokens {
 }
 
 impl ParseBrainfuckTokens for BrainfuckParse {
-    fn new(tokens: Vec<BrainfuckToken>) -> Self {
+    fn new(tokens: Vec<BrainfuckToken>, input: Vec<u8>) -> Self {
         BrainfuckParse {
             tokens,
             position: 0usize,
             cells: [0u8; u8::MAX as usize],
             ptr: 0u8,
+            input,
         }
     }
 
@@ -82,7 +68,14 @@ impl ParseBrainfuckTokens for BrainfuckParse {
             BrainfuckToken::Dot => print!("{}", char::from(self.cells[self.ptr as usize])),
             BrainfuckToken::LeftBracket => self.handle_bracket_loop(),
             BrainfuckToken::RightBracket => todo!(), // Left should handle or error?
-            BrainfuckToken::Comma => todo!(),
+            BrainfuckToken::Comma => {
+                if self.input.is_empty() {
+                    // XXX What should happen if no argument byte is available?
+                    self.cells[self.ptr as usize] = 0u8;
+                } else {
+                    self.cells[self.ptr as usize] = self.input.remove(0);
+                }
+            }
         }
     }
 
