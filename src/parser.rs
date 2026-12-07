@@ -21,7 +21,7 @@ pub trait ParseBrainfuckTokens {
     fn walk_da_bytes(&mut self);
     fn main_matcher(&mut self, cur: BrainfuckToken);
 
-    fn read_input(self);
+    fn read_input(&mut self);
     fn handle_bracket_loop(&mut self);
 }
 
@@ -68,14 +68,7 @@ impl ParseBrainfuckTokens for BrainfuckParse {
             BrainfuckToken::Dot => print!("{}", char::from(self.cells[self.ptr as usize])),
             BrainfuckToken::LeftBracket => self.handle_bracket_loop(),
             BrainfuckToken::RightBracket => todo!(), // Left should handle or error?
-            BrainfuckToken::Comma => {
-                if self.input.is_empty() {
-                    // XXX What should happen if no argument byte is available?
-                    self.cells[self.ptr as usize] = 0u8;
-                } else {
-                    self.cells[self.ptr as usize] = self.input.remove(0);
-                }
-            }
+            BrainfuckToken::Comma => self.read_input(),
         }
     }
 
@@ -115,6 +108,14 @@ impl ParseBrainfuckTokens for BrainfuckParse {
         }
     }
 
-    /// TODO: how? What even is this really? Stdin? Wait until input? Crash?
-    fn read_input(self) {}
+    /// This is maybe correct-ish way to read input.
+    fn read_input(&mut self) {
+        if self.input.is_empty() {
+            // XXX What should happen if no argument byte is available?
+            // Will be $ = 0 $ for now
+            self.cells[self.ptr as usize] = 0u8;
+        } else {
+            self.cells[self.ptr as usize] = self.input.remove(0);
+        }
+    }
 }

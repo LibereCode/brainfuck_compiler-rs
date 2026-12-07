@@ -1,5 +1,4 @@
 use std::{
-    collections::vec_deque::VecDeque,
     env,
     fs::read,
     io::{self, IsTerminal, Read},
@@ -57,10 +56,10 @@ pub fn get_input(default_path: &str) -> io::Result<(String, Vec<u8>)> {
 /// # Panics
 /// Please, don't. Stay calm!
 pub fn run_cli(default_path: &str) -> io::Result<()> {
-    let (path, buf) = get_input(default_path)?;
+    let (path, input) = get_input(default_path)?;
     let bytes = read(path)?;
     let tokens = tokenizer::get_tokens(&bytes);
-    let mut parse = BrainfuckParse::new(tokens, buf);
+    let mut parse = BrainfuckParse::new(tokens, input);
     parse.walk_da_bytes();
     println!();
     Ok(())

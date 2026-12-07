@@ -1,7 +1,11 @@
 # vim: ts=8 sw=8 sts=8 noexpandtab
+[
+	This will be skipped because of brackets above/below.
+	So the special characters inside will never be used: ,.[]<>+-
 
-Will print "Kaspian"
-72H 101e 108l 111o 44󰸣 32␠ 87W 111o 113r 108l 100d 33! 10␤
+	Will print "Hello, World!"
+	72H 101e 108l 111o 44, 32<␠> 87W 111o 113r 108l 100d 33! 10<␤>
+]
 
 ++++			#0 == 3
 [
@@ -17,7 +21,7 @@ Will print "Kaspian"
 	]
 	<-
 ]
->>>.			H	#3
+>>>.					H	#3
 >+++++.			e	#4
 >..			ll	#5
 +++.			o	#5

@@ -7,12 +7,13 @@
 
 use std::io;
 
-use brainfuck_compiler::cli::run_cli;
+use brainfuck_compiler::{self, cli::run_cli};
 
 const DEFAULT_PATH: &str = "hello.bf"; // "simple.bf";
 
 fn main() -> io::Result<()> {
     run_cli(DEFAULT_PATH)?;
+    // let _ = compiler::run();
 
     Ok(())
 }
