@@ -9,10 +9,8 @@ use std::io;
 
 use brainfuck_compiler::{self, cli::run_cli};
 
-const DEFAULT_PATH: &str = "hello.bf"; // "simple.bf";
-
-fn main() -> io::Result<()> {
-    run_cli(DEFAULT_PATH)?;
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    run_cli()?;
     // let _ = compiler::run();
 
     Ok(())
