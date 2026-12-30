@@ -7,6 +7,7 @@ use std::{
 };
 
 use crate::{
+    DynResult,
     parser::{BrainfuckParse, ParseBrainfuckTokens},
     tokenizer,
 };
@@ -15,7 +16,6 @@ const VERSION: &str = "0.1.0";
 
 const DEFAULT_PATH: &str = "hello.bf"; /* "simple.bf"; */
 
-pub type DynResult<T> = Result<T, Box<dyn std::error::Error>>;
 pub type StrPairMap = HashMap<&'static str, Option<String>>;
 
 #[derive(Debug)]
@@ -203,6 +203,22 @@ pub fn get_input(args: &[String]) -> io::Result<Vec<u8>> {
     Ok(buf)
 }
 
+/// `(flags:HashMap<&str, Option<String>>, positionals:Vec<String>)`
+///
+/// # Errors
+/// Will error if `arg_parse` fails.
+pub fn match_args(args: &mut env::Args) -> DynResult<(StrPairMap, Vec<String>)> {
+    let opts = vec![
+        Opt::Arg('f', "file", "FILE"),
+        Opt::Flag('h', "help"),
+        // Opt::Flag('v', "verbose"),
+        Opt::Flag('V', "version"),
+    ];
+    let args_raw: Vec<String> = args.collect();
+    let args_refs: Vec<&str> = args_raw.iter().map(String::deref).collect();
+    arg_parse(&args_refs, &opts)
+}
+
 /// # Errors
 /// Will fail/error if:
 /// 1. `brainfuck_compiler::cli::get_input()` (stdin do be goofy)
@@ -214,17 +230,10 @@ pub fn get_input(args: &[String]) -> io::Result<Vec<u8>> {
 /// # Panics
 /// Please, don't. Stay calm!
 pub fn run_cli() -> DynResult<()> {
-    let opts = vec![
-        Opt::Arg('f', "file", "FILE"),
-        Opt::Flag('h', "help"),
-        // Opt::Flag('v', "verbose"),
-        Opt::Flag('V', "version"),
-    ];
     let mut args = env::args();
     let arg_0 = args.next().expect("Arg 0 is always defined.");
-    let args_raw: Vec<String> = args.collect();
-    let args_refs: Vec<&str> = args_raw.iter().map(String::deref).collect();
-    let (flags, positionals) = arg_parse(&args_refs, &opts)?;
+
+    let (flags, positionals) = match_args(&mut args)?;
 
     let mut path = DEFAULT_PATH;
     for &k in flags.keys() {
@@ -254,8 +263,8 @@ pub fn run_cli() -> DynResult<()> {
     let input = get_input(&positionals)?;
     let bytes = read(path)?;
     let tokens = tokenizer::get_tokens(&bytes);
-    let mut parse = BrainfuckParse::new(tokens, input);
-    parse.walk_da_bytes();
+    let mut parse = BrainfuckParse::new(tokens, input, io::stdout().lock());
+    parse.walk_da_bytes()?;
     println!();
     Ok(())
 }

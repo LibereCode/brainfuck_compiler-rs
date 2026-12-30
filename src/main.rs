@@ -7,9 +7,9 @@
 
 use std::io;
 
-use brainfuck_compiler::{self, cli::run_cli};
+use brainfuck_compiler::{self, DynResult, cli::run_cli};
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> DynResult<()> {
     run_cli()?;
     // let _ = compiler::run();
 
